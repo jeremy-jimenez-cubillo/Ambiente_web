@@ -60,7 +60,7 @@
             $consulta->execute();
             $resultado = $consulta->get_result();
             if ($resultado->num_rows > 0) {
-                    $mensaje = "El correo ya está registrado.";
+                    $mensaje = "El correo ya está registrado o la identificación.";
 
                 } else {
                     $contrasenaHash = password_hash($contrasena, PASSWORD_DEFAULT);
