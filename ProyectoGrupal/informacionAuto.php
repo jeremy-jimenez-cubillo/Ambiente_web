@@ -3,12 +3,41 @@
 require_once "funciones.php";
 require_once("conexion.php");
 
+// Consultar los datos del cliente autenticado
+$nombreCliente = "";
+$correoCliente = "";
+
+if (isset($_SESSION["idCliente"])) {
+
+    $idCliente = $_SESSION["idCliente"];
+
+    $consulta = $conexion->prepare(
+        "SELECT nombreCliente, correo FROM Clientes WHERE idCliente = ?"
+    );
+
+    $consulta->bind_param("i", $idCliente);
+    $consulta->execute();
+
+    $resultadoCliente = $consulta->get_result();
+
+    if ($resultadoCliente->num_rows > 0) {
+
+        $cliente = $resultadoCliente->fetch_assoc();
+
+        $nombreCliente = $cliente["nombreCliente"];
+        $correoCliente = $cliente["correo"];
+    }
+}
+
+// Consultar los vehículos
 $sql = "SELECT * FROM Vehiculos ORDER BY idCategoria";
 $resultado = $conexion->query($sql);
 
+// Consultar vehículos disponibles
 $sqlDisponibles = "SELECT * FROM Vehiculos WHERE estado = 'Disponible'";
 $resultadoDisponibles = $conexion->query($sqlDisponibles);
 
+// Consultar las sucursales
 $sqlSucursales = "SELECT * FROM Sucursales";
 $resultadoSalida = $conexion->query($sqlSucursales);
 $resultadoEntrega = $conexion->query($sqlSucursales);
@@ -144,11 +173,22 @@ $resultadoEntrega = $conexion->query($sqlSucursales);
 
                             <?php if ($fila['estado'] == "Disponible") { ?>
 
-                                <a href="#formulario"
-                                   class="btn btn-dark rounded-4"
-                                   onclick="seleccionarVehiculo(<?php echo $fila['idVehiculo']; ?>)">
-                                    Solicitar este vehículo
-                                </a>
+                                <?php if ($nombreCliente != "") { ?>
+
+                                    <a href="#formulario"
+                                       class="btn btn-dark rounded-4"
+                                       onclick="seleccionarVehiculo(<?php echo $fila['idVehiculo']; ?>)">
+                                        Solicitar este vehículo
+                                    </a>
+
+                                <?php } else { ?>
+
+                                    <a href="inicioSesion.php"
+                                       class="btn btn-dark rounded-4">
+                                        Iniciar sesión para alquilar
+                                    </a>
+
+                                <?php } ?>
 
                             <?php } else { ?>
 
@@ -171,196 +211,211 @@ $resultadoEntrega = $conexion->query($sqlSucursales);
 
             <h2 class="titulo">Formulario de Renta</h2>
 
-            <p>
-                Complete los siguientes datos para preparar
-                su solicitud de alquiler.
-            </p>
+            <?php if ($nombreCliente != "") { ?>
 
-            <form action="resumenReserva.php"
-                  method="POST"
-                  onsubmit="return validarReserva()">
+                <p>
+                    Complete los siguientes datos para preparar
+                    su solicitud de alquiler.
+                </p>
 
-                <div class="mb-3">
+                <form action="resumenReserva.php"
+                      method="POST"
+                      onsubmit="return validarReserva()">
 
-                    <label for="nombre" class="form-label">
-                        Nombre completo
-                    </label>
+                    <div class="mb-3">
 
-                    <input type="text"
-                           class="form-control"
-                           id="nombre"
-                           name="nombre"
-                           required>
+                        <label for="nombre" class="form-label">
+                            Nombre completo
+                        </label>
 
-                </div>
+                        <input type="text"
+                               class="form-control"
+                               id="nombre"
+                               name="nombre"
+                               value="<?php echo htmlspecialchars($nombreCliente); ?>"
+                               readonly>
 
-                <div class="mb-3">
+                    </div>
 
-                    <label for="correo" class="form-label">
-                        Correo electrónico
-                    </label>
+                    <div class="mb-3">
 
-                    <input type="email"
-                           class="form-control"
-                           id="correo"
-                           name="correo"
-                           required>
+                        <label for="correo" class="form-label">
+                            Correo electrónico
+                        </label>
 
-                </div>
+                        <input type="email"
+                               class="form-control"
+                               id="correo"
+                               name="correo"
+                               value="<?php echo htmlspecialchars($correoCliente); ?>"
+                               readonly>
 
-                <div class="mb-3">
+                    </div>
 
-                    <label for="vehiculo" class="form-label">
-                        Seleccione el vehículo
-                    </label>
+                    <div class="mb-3">
 
-                    <select class="form-select"
-                            id="vehiculo"
-                            name="vehiculo"
-                            required>
+                        <label for="vehiculo" class="form-label">
+                            Seleccione el vehículo
+                        </label>
 
-                        <option value="">
-                            Seleccione un vehículo
-                        </option>
+                        <select class="form-select"
+                                id="vehiculo"
+                                name="vehiculo"
+                                required>
 
-                        <?php while ($fila = $resultadoDisponibles->fetch_assoc()) { ?>
-
-                            <option value="<?php echo $fila['idVehiculo']; ?>">
-
-                                <?php echo $fila['marca']; ?>
-                                <?php echo $fila['modelo']; ?>
-                                <?php echo $fila['anio']; ?>
-
+                            <option value="">
+                                Seleccione un vehículo
                             </option>
 
-                        <?php } ?>
+                            <?php while ($fila = $resultadoDisponibles->fetch_assoc()) { ?>
 
-                    </select>
+                                <option value="<?php echo $fila['idVehiculo']; ?>">
 
-                </div>
+                                    <?php echo $fila['marca']; ?>
+                                    <?php echo $fila['modelo']; ?>
+                                    <?php echo $fila['anio']; ?>
 
-                <!-- Sucursal de recogida -->
-                <div class="mb-3">
+                                </option>
 
-                    <label for="sucursalSalida" class="form-label">
-                        Sucursal de recogida
-                    </label>
+                            <?php } ?>
 
-                    <select class="form-select"
-                            id="sucursalSalida"
-                            name="sucursalSalida"
-                            required>
+                        </select>
 
-                        <option value="">
-                            Seleccione una sucursal
-                        </option>
+                    </div>
 
-                        <?php while ($fila = $resultadoSalida->fetch_assoc()) { ?>
+                    <!-- Sucursal de recogida -->
+                    <div class="mb-3">
 
-                            <option value="<?php echo $fila['idSucursal']; ?>">
+                        <label for="sucursalSalida" class="form-label">
+                            Sucursal de recogida
+                        </label>
 
-                                <?php echo $fila['nombreSucursal']; ?>
+                        <select class="form-select"
+                                id="sucursalSalida"
+                                name="sucursalSalida"
+                                required>
 
+                            <option value="">
+                                Seleccione una sucursal
                             </option>
 
-                        <?php } ?>
+                            <?php while ($fila = $resultadoSalida->fetch_assoc()) { ?>
 
-                    </select>
+                                <option value="<?php echo $fila['idSucursal']; ?>">
 
-                </div>
+                                    <?php echo $fila['nombreSucursal']; ?>
 
-                <div class="mb-3">
+                                </option>
 
-                    <label for="fechaInicio" class="form-label">
-                        Fecha de recogida
-                    </label>
+                            <?php } ?>
 
-                    <input type="date"
-                           class="form-control"
-                           id="fechaInicio"
-                           name="fechaInicio"
-                           required>
+                        </select>
 
-                </div>
+                    </div>
 
-                <div class="mb-3">
+                    <div class="mb-3">
 
-                    <label for="horaInicio" class="form-label">
-                        Hora de recogida
-                    </label>
+                        <label for="fechaInicio" class="form-label">
+                            Fecha de recogida
+                        </label>
 
-                    <input type="time"
-                           class="form-control"
-                           id="horaInicio"
-                           name="horaInicio"
-                           required>
+                        <input type="date"
+                               class="form-control"
+                               id="fechaInicio"
+                               name="fechaInicio"
+                               required>
 
-                </div>
+                    </div>
 
-                <!-- Sucursal de devolución -->
-                <div class="mb-3">
+                    <div class="mb-3">
 
-                    <label for="sucursalEntrega" class="form-label">
-                        Sucursal de devolución
-                    </label>
+                        <label for="horaInicio" class="form-label">
+                            Hora de recogida
+                        </label>
 
-                    <select class="form-select"
-                            id="sucursalEntrega"
-                            name="sucursalEntrega"
-                            required>
+                        <input type="time"
+                               class="form-control"
+                               id="horaInicio"
+                               name="horaInicio"
+                               required>
 
-                        <option value="">
-                            Seleccione una sucursal
-                        </option>
+                    </div>
 
-                        <?php while ($fila = $resultadoEntrega->fetch_assoc()) { ?>
+                    <!-- Sucursal de devolución -->
+                    <div class="mb-3">
 
-                            <option value="<?php echo $fila['idSucursal']; ?>">
+                        <label for="sucursalEntrega" class="form-label">
+                            Sucursal de devolución
+                        </label>
 
-                                <?php echo $fila['nombreSucursal']; ?>
+                        <select class="form-select"
+                                id="sucursalEntrega"
+                                name="sucursalEntrega"
+                                required>
 
+                            <option value="">
+                                Seleccione una sucursal
                             </option>
 
-                        <?php } ?>
+                            <?php while ($fila = $resultadoEntrega->fetch_assoc()) { ?>
 
-                    </select>
+                                <option value="<?php echo $fila['idSucursal']; ?>">
 
-                </div>
+                                    <?php echo $fila['nombreSucursal']; ?>
 
-                <div class="mb-3">
+                                </option>
 
-                    <label for="fechaFin" class="form-label">
-                        Fecha de devolución
-                    </label>
+                            <?php } ?>
 
-                    <input type="date"
-                           class="form-control"
-                           id="fechaFin"
-                           name="fechaFin"
-                           required>
+                        </select>
 
-                </div>
+                    </div>
 
-                <div class="mb-3">
+                    <div class="mb-3">
 
-                    <label for="horaFin" class="form-label">
-                        Hora de devolución
-                    </label>
+                        <label for="fechaFin" class="form-label">
+                            Fecha de devolución
+                        </label>
 
-                    <input type="time"
-                           class="form-control"
-                           id="horaFin"
-                           name="horaFin"
-                           required>
+                        <input type="date"
+                               class="form-control"
+                               id="fechaFin"
+                               name="fechaFin"
+                               required>
 
-                </div>
+                    </div>
 
-                <button type="submit"
-                        class="btn btn-dark rounded-4">
-                    Revisar reserva
-                </button>
+                    <div class="mb-3">
 
-            </form>
+                        <label for="horaFin" class="form-label">
+                            Hora de devolución
+                        </label>
+
+                        <input type="time"
+                               class="form-control"
+                               id="horaFin"
+                               name="horaFin"
+                               required>
+
+                    </div>
+
+                    <button type="submit"
+                            class="btn btn-dark rounded-4">
+                        Revisar reserva
+                    </button>
+
+                </form>
+
+            <?php } else { ?>
+
+                <p>Debe iniciar sesión para realizar una reserva.</p>
+
+                <a href="inicioSesion.php"
+                   class="btn btn-dark rounded-4">
+                    Iniciar sesión
+                </a>
+
+            <?php } ?>
 
         </section>
 

@@ -41,6 +41,5 @@ function validarReserva() {
         return false;
     }
 
-    alert("Los datos de la reserva son correctos.");
     return true;
 }
