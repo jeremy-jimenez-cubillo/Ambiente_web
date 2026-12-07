@@ -74,10 +74,19 @@ table {
 }
 
 /* Estilos del formulario de renta */
+
 #formulario input, #formulario select {
     font-family: "Montserrat", sans-serif;
     font-weight: 400;
     font-style: normal;
     font-size: 14px;
     color: white;
+}
+
+/* Estilos de la tabla de costos */
+
+.inicioSe2 table {
+    font-family: "Montserrat", sans-serif;
+    font-weight: 400;
+    font-size: 14px;
 }
