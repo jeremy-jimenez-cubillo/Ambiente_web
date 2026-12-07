@@ -1,16 +1,21 @@
+
 <?php
-    $host = "localhost";
-    $usuario = "root";
-    $password = "";
-    $db = "rentacr";
 
-    mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+$host = "localhost";
+$user = "root";
+$password = "";
+$db = "rentacr";
 
-    try {
-        $conexion = new mysqli($host, $usuario, $password, $db);
-        $conexion->set_charset("utf8mb4");
+try {
 
-    } catch (mysqli_sql_exception $e) {
-        exit("No se pudo conectar con la base de datos.");
-    }
+    $conexion = new mysqli($host, $user, $password, $db);
 
+    $mensajeConexion = "✅ Conexión exitosa";
+    $tipoMensaje = "success";
+
+} catch (Exception $e) {
+
+    $mensajeConexion = "❌ Error de conexión: " . $e->getMessage();
+    $tipoMensaje = "danger";
+}
+?>
