@@ -1,8 +1,60 @@
 <?php
+    require_once "conexion.php";
     require_once "funciones.php";
+    if (isset($_SESSION["idCliente"])) {
+        header("Location: perfil.php");
+        exit;
+    }
+
+    $mensaje = "";
+    $tipoMensaje = "danger";
+    $correo = "";
+    if (isset($_SESSION["mensajeRegistro"])) {
+
+        $mensaje = $_SESSION["mensajeRegistro"];
+        $tipoMensaje = "success";
+        unset($_SESSION["mensajeRegistro"]);
+    }
+
+    if ($_SERVER["REQUEST_METHOD"] == "POST") {
+        $correo = strtolower(trim($_POST["correo"] ?? ""));
+        $contrasena = $_POST["contrasena"] ?? "";
+        $tipoMensaje = "danger";
+        if (!filter_var($correo, FILTER_VALIDATE_EMAIL) || $contrasena == "") {
+            $mensaje = "Digite un correo y una contraseña válidos.";
+        } else {
+
+            try {
+                $consulta = $conexion->prepare(
+                    "SELECT idCliente, contrasena
+                    FROM Clientes WHERE correo = ?"
+                );
+                $consulta->bind_param("s", $correo);
+                $consulta->execute();
+                $resultado = $consulta->get_result();
+                $cliente = $resultado->fetch_assoc();
+
+                if ($cliente && !empty($cliente["contrasena"]) &&
+                    password_verify($contrasena, $cliente["contrasena"])) {
+                    session_regenerate_id(true); //////////////////////////////////////
+                    $_SESSION["idCliente"] = $cliente["idCliente"];
+                    header("Location: perfil.php");
+                    exit;
+
+                } else {
+
+                    $mensaje = "Correo o contraseña son incorrectos.";
+                }
+
+            } catch (mysqli_sql_exception $e) {
+                $mensaje = "No se pudo iniciar sesión.";
+            }
+        }
+    }
 ?>
 
-<!DOCKTYPE html>
+
+<!DOCTYPE html>
 <html lang="es">
     <head>
         <meta charset="UTF-8">
@@ -23,30 +75,33 @@
             <div class="container-lg inicioSe">
                 <div class="text-bg-light p-3 border container-lg inicioSe2"> <br>
                     <h2 class="text-center titulo">Inicio de Sesión</h2> <br>
-                        <div class="border-bottom"></class=>
+                        <?php if ($mensaje != "") { ?>
+                            <div class="alert alert-<?php echo $tipoMensaje; ?>" role="alert">
+                                <?php echo htmlspecialchars($mensaje); ?> </div> <?php } ?>
+                        <div class="border-bottom">
                             <form method="post">
                                 <div class="mb-3 text-center">
                                     <label for="correo" class="form-label">
                                         <div class="col-lg-30 text-center">
-                                            <input type="email" id="correo" class="form-control" placeholder="Digite su Correo" required>
+                                            <input type="email" id="correo" name="correo" class="form-control" placeholder="Digite su Correo" required>
                                         </div>
                                     </label> 
                                 </div>
                                 <div class="col-auto text-center mx-auto">
                                 <label for="contrasena" class="form-label">
-                                        <input type="password" id="contrasena" class="form-control" placeholder="Digite su Contraseña" required>
+                                        <input type="password" id="contrasena" name="contrasena" class="form-control" placeholder="Digite su Contraseña" required>
                                 </label> 
                                 </div> <br>
                                 <div class="d-grid gap-2 col-2 mx-auto">
                                     <button class="btn btn-dark rounded-4" type="submit">Iniciar Sesión</button>
-                                </div>
+                                </div> 
                             </form>
                         </div>
                     <br>
                     <div class="container-sm text-center">
                         <div class="row">
                             <div class="col">
-                                <p>¿Nuevo usuario? <a href="/ProyectoGrupal/registro.php"> Registrar</a></p>
+                                <p>¿Nuevo usuario? <a href="registro.php"> Registrar</a></p>
                             </div>
                         </div>
                     </div>
@@ -59,7 +114,7 @@
 
 
         <footer>
-            <?php echo footerPag() ?>
+            <?php echo footerPag() ?> 
         </footer>
 
         <script src="script.js"></script>

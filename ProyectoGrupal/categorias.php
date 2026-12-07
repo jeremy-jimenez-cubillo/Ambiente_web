@@ -1,6 +1,10 @@
 
 <?php
-    require_once "funciones.php";
+require_once "funciones.php";
+require_once("conexion.php");
+
+$sql = "SELECT * FROM Categorias";
+$resultado = $conexion->query($sql);
 ?>
 
 <!DOCTYPE html>
@@ -39,69 +43,45 @@
 
             <ul class="list-unstyled">
 
-                <!-- Vehículos Económicos -->
-                <li class="border rounded-4 p-3 mb-3">
+                <?php while ($fila = $resultado->fetch_assoc()) { ?>
 
-                    <h3 class="titulo">Vehículos Económicos</h3>
+                    <li class="border rounded-4 p-3 mb-3">
 
-                    <p>
-                        Vehículos ideales para desplazamientos diarios
-                        y viajes económicos.
-                    </p>
+                        <h3 class="titulo">
+                            <?php echo $fila['nombreCategoria']; ?>
+                        </h3>
 
-                    <a href="informacionAuto.php#economico" class="btn btn-dark rounded-4">
-                        Ver vehículo
-                    </a>
+                        <p>
+                            <?php echo $fila['descripcion']; ?>
+                        </p>
 
-                </li>
+                        <p>
+                            Tarifa diaria: ₡<?php echo $fila['tarifaDia']; ?>
+                        </p>
 
-                <!-- Camionetas -->
-                <li class="border rounded-4 p-3 mb-3">
+                        <p>
+                            Depósito: ₡<?php echo $fila['deposito']; ?>
+                        </p>
 
-                    <h3 class="titulo">Camionetas</h3>
+                        <?php
+                        if ($fila['idCategoria'] == 1) {
+                            $enlace = "economico";
+                        } elseif ($fila['idCategoria'] == 2) {
+                            $enlace = "camioneta";
+                        } elseif ($fila['idCategoria'] == 3) {
+                            $enlace = "lujo";
+                        } else {
+                            $enlace = "carga";
+                        }
+                        ?>
 
-                    <p>
-                        Vehículos espaciosos y cómodos, ideales para
-                        viajes familiares y recorridos largos.
-                    </p>
+                        <a href="informacionAuto.php#<?php echo $enlace; ?>" class="btn btn-dark rounded-4">
+                            Ver vehículo
+                        </a>
 
-                    <a href="informacionAuto.php#camioneta" class="btn btn-dark rounded-4">
-                        Ver vehículo
-                    </a>
+                    </li>
 
-                </li>
-
-                <!-- Autos de Lujo/Deportivos -->
-                <li class="border rounded-4 p-3 mb-3">
-
-                    <h3 class="titulo">Autos de Lujo/Deportivos</h3>
-
-                    <p>
-                        Vehículos de alta gama, ideales para quienes
-                        buscan comodidad y elegancia.
-                    </p>
-
-                    <a href="informacionAuto.php#lujo" class="btn btn-dark rounded-4">
-                        Ver vehículo
-                    </a>
-
-                </li>
-
-                <!-- Transporte de Carga Pesada -->
-                <li class="border rounded-4 p-3 mb-3">
-
-                    <h3 class="titulo">Transporte de Carga Pesada</h3>
-
-                    <p>
-                        Vehículos diseñados para transportar mercancías
-                        y cargas de gran tamaño.
-                    </p>
-
-                    <a href="informacionAuto.php#carga" class="btn btn-dark rounded-4">
-                        Ver vehículo
-                    </a>
-
-                </li>
+                <?php } ?>
 
             </ul>
 
