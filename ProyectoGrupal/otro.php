@@ -44,6 +44,13 @@ function t($clave)
 
 
 
+// Traduce un dato que viene de la base de datos. Si no existe traducción, usa el texto original.
+function tDato($clave, $original)
+{
+    $textos = obtenerTextos();
+    return $textos[idiomaActual()][$clave] ?? $original;
+}
+
 // MENÚ 
 
 function menuOtro()

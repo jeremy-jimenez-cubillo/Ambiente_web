@@ -21,7 +21,7 @@ function validarReserva() {
         sucursalSalida == "" || fechaInicio == "" || horaInicio == "" ||
         sucursalEntrega == "" || fechaFin == "" || horaFin == "") {
 
-        alert("Debe completar todos los campos del formulario.");
+        alert(typeof MENSAJES_RESERVA !== "undefined" ? MENSAJES_RESERVA.campos : "Debe completar todos los campos del formulario.");
         return false;
     }
 
@@ -31,13 +31,13 @@ function validarReserva() {
 
     if (recogida < fechaActual) {
 
-        alert("La fecha y hora de recogida no pueden ser anteriores a las actuales.");
+        alert(typeof MENSAJES_RESERVA !== "undefined" ? MENSAJES_RESERVA.pasado : "La fecha y hora de recogida no pueden ser anteriores a las actuales.");
         return false;
     }
 
     if (devolucion <= recogida) {
 
-        alert("La fecha y hora de devolución deben ser posteriores a la recogida.");
+        alert(typeof MENSAJES_RESERVA !== "undefined" ? MENSAJES_RESERVA.orden : "La fecha y hora de devolución deben ser posteriores a la recogida.");
         return false;
     }
 

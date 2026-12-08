@@ -27,7 +27,7 @@
         $consulta->execute();
         $cliente = $consulta->get_result()->fetch_assoc();
     } catch (mysqli_sql_exception $e) {
-        exit("No se pudo consultar el perfil.");
+        exit(t("p_e_consulta"));
     }
 
     if (!$cliente) {
@@ -44,10 +44,10 @@
                 $telefono = trim($_POST["telefono"] ?? "");
 
                 if (!filter_var($correo, FILTER_VALIDATE_EMAIL)) {
-                    $mensaje = "Digite un correo válido.";
+                    $mensaje = t("e_correo");
                 } elseif (!preg_match('/^\+?[0-9]{8,15}$/', $telefono)) {
-                    $mensaje = "Digite un teléfono de 8 a 15 números, sin espacios.";
-                } elseif (longitudTexto($nombre) <= 3 || longitudTexto($nombre) > 100) { $mensaje = "Digite un nombre completo válido.";} 
+                    $mensaje = t("e_tel");
+                } elseif (longitudTexto($nombre) <= 3 || longitudTexto($nombre) > 100) { $mensaje = t("p_e_nombre");} 
                 else {
 
                     $consulta = $conexion->prepare(
@@ -58,7 +58,7 @@
                     $consulta->execute();
                     $resultado = $consulta->get_result();
                     if ($resultado->num_rows > 0) {
-                        $mensaje = "El correo ya está registrado.";
+                        $mensaje = t("e_dup_correo");
 
                     } else {
                         $consulta = $conexion->prepare(
@@ -73,7 +73,7 @@
                         $cliente["nombreCliente"] = $nombre;
                         $cliente["correo"] = $correo;
                         $cliente["telefono"] = $telefono;
-                        $mensaje = "Los datos se guardaron correctamente.";
+                        $mensaje = t("p_ok_datos");
                         $tipoMensaje = "success";
                     }
                 }
@@ -83,11 +83,11 @@
                 $confirmar = $_POST["confirmarContrasena"] ?? "";
 
                 if (!password_verify($actual, $cliente["contrasena"] ?? "")) {
-                    $mensaje = "La contraseña actual es incorrecta.";
+                    $mensaje = t("p_e_actual");
                 } elseif (longitudTexto($nueva) < 8 || longitudTexto($nueva) > 20 || strlen($nueva) > 72) {
-                    $mensaje = "La nueva contraseña debe tener entre 8 y 20 caracteres.";
+                    $mensaje = t("p_e_nueva");
                 } elseif ($nueva !== $confirmar) {
-                    $mensaje = "Las contraseñas no coinciden.";
+                    $mensaje = t("e_pass_match");
                 } else {
                     $contrasenaHash = password_hash( $nueva, PASSWORD_DEFAULT);
                     $consulta = $conexion->prepare(
@@ -96,16 +96,16 @@
                     );
                     $consulta->bind_param("si", $contrasenaHash, $idCliente);
                     $consulta->execute();
-                    $mensaje = "La contraseña se cambió correctamente.";
+                    $mensaje = t("p_ok_pass");
                     $tipoMensaje = "success";
                 }
             }
 
         } catch (mysqli_sql_exception $e) {
             if ($e->getCode() == 1062) {
-                $mensaje = "El correo ya está registrado por otro usuario.";
+                $mensaje = t("p_e_dup");
             } else {
-                $mensaje = "No se pudieron guardar los cambios.";
+                $mensaje = t("p_e_guardar");
             }
         }
     }
@@ -131,18 +131,18 @@
         <main>
             <div class="container-lg inicioSe">
                 <div class="text-bg-light p-3 border container-lg inicioSe2"> <br>
-                    <h2 class="text-center titulo">Perfil de Usuario</h2> <br>
+                    <h2 class="text-center titulo"><?php echo t("p_titulo"); ?></h2> <br>
                         <?php if ($mensaje != "") { ?>
                             <div class="alert alert-<?php echo $tipoMensaje; ?>" role="alert">
                                 <?php echo htmlspecialchars($mensaje); ?>
                             </div> <?php } ?>
                         <div class="p-4 mb-1 bg-light-subtle text-light-emphasis border rounded-4 border-black bordes"><br>
-                            <h4 class="text-left h4Perfil">Datos Personales</h4> <br>
+                            <h4 class="text-left h4Perfil"><?php echo t("p_datos"); ?></h4> <br>
                             <form method="post">
                             <input type="hidden" id="cambio" name="cambio" value="cambio">
                                 <div class="row row-cols-2">
                                     <div class="mb-3 row">
-                                    <label for="nombre" class="col-sm-3 col-form-label"> Nombre completo </label> 
+                                    <label for="nombre" class="col-sm-3 col-form-label"> <?php echo t("l_nombre_completo"); ?> </label> 
                                     <div class="col-lg-9 text-center">
                                         <input type="text" id="nombre" name="nombre"
                                         value="<?php echo htmlspecialchars($cliente['nombreCliente']); ?>"
@@ -151,7 +151,7 @@
                                                                         
                                     </div>
                                      <div class="mb-3 row">
-                                        <label for="correo" class="col-sm-3 col-form-label"> Correo Electrónico </label>
+                                        <label for="correo" class="col-sm-3 col-form-label"> <?php echo t("l_correo_elec_c"); ?> </label>
                                         <div class="col-lg-9 text-center">
                                         <input type="email" id="correo" name="correo" value="<?php echo htmlspecialchars($cliente['correo'] ?? ''); ?>" class="form-control" required>
                                         </div>
@@ -159,7 +159,7 @@
                 
 
                                     <div class="mb-3 row">
-                                        <label for="telefono" class="col-sm-3 col-form-label"> Número de Telefono </label> 
+                                        <label for="telefono" class="col-sm-3 col-form-label"> <?php echo t("l_telefono"); ?> </label> 
                                         <div class="col-lg-5 text-center">
                                             <input type="text" id="telefono" name="telefono" value="<?php echo htmlspecialchars($cliente['telefono'] ?? ''); ?>"
                                             class="form-control" required>
@@ -172,19 +172,19 @@
   
                                 </div> <br>
                                 <div class="d-grid gap-2 d-md-flex justify-content-md-end">
-                                    <button class="btn btn-dark rounded-4 mb-3" type="submit">Guardar cambios</button>
+                                    <button class="btn btn-dark rounded-4 mb-3" type="submit"><?php echo t("p_guardar"); ?></button>
                                 </div>
                             </form>
                         </div>
                     <br>
 
                         <div class="p-4 mb-1 bg-light-subtle text-light-emphasis border rounded-4 border-black bordes"><br>
-                        <h4 class="text-left h4Perfil">Cambiar Contraseña</h4> <br>
+                        <h4 class="text-left h4Perfil"><?php echo t("p_cambiar_h"); ?></h4> <br>
                         <form method="post">
                             <input type="hidden" name="cambiarContrasena" value="cambiar">
                             <div class="mb-3 row">
                                 <label for="contrasenaActual" class="col-sm-3 col-form-label">
-                                    Contraseña actual
+                                    <?php echo t("p_actual"); ?>
                                 </label>
                                 <div class="col-lg-5">
                                     <input type="password" id="contrasenaActual"
@@ -194,7 +194,7 @@
                             </div>
                             <div class="mb-3 row">
                                 <label for="contrasenaNueva" class="col-sm-3 col-form-label">
-                                    Nueva contraseña
+                                    <?php echo t("p_nueva"); ?>
                                 </label>
                                 <div class="col-lg-5">
                                     <input type="password" id="contrasenaNueva"
@@ -204,23 +204,23 @@
                                 </div>
                             </div>
                             <div class="mb-3 row">
-                                <label for="confirmarContrasena" class="col-sm-3 col-form-label"> Confirmar contraseña </label>
+                                <label for="confirmarContrasena" class="col-sm-3 col-form-label"> <?php echo t("p_confirmar"); ?> </label>
                                 <div class="col-lg-5">
                                     <input type="password" id="confirmarContrasena" name="confirmarContrasena" class="form-control" minlength="8" maxlength="20" required>
                                 </div>
                             </div>
 
                             <div class="d-grid gap-2 d-md-flex justify-content-md-end">
-                                <button class="btn btn-dark rounded-4 mb-3" type="submit"> Cambiar contraseña </button>
+                                <button class="btn btn-dark rounded-4 mb-3" type="submit"> <?php echo t("p_cambiar_b"); ?> </button>
                             </div>
                         </form>
                     </div>
                     <br>
                     <div class="p-4 mb-1 bg-light-subtle text-light-emphasis border rounded-4 border-black bordes"><br>
-                        <h4 class="text-left h4Perfil">Mis Rentas</h4> <br>
+                        <h4 class="text-left h4Perfil"><?php echo t("p_rentas"); ?></h4> <br>
                             <table class="table">
                                 <thead>
-                                    <tr><th scope="col" >Renta Reciente</th><th scope="col">Categoria</th><th scope="col">Fecha de Retiro</th><th scope="col">Estado</th></tr>
+                                    <tr><th scope="col" ><?php echo t("p_reciente"); ?></th><th scope="col"><?php echo t("p_cat"); ?></th><th scope="col"><?php echo t("p_retiro"); ?></th><th scope="col"><?php echo t("p_estado"); ?></th></tr>
                                 </thead>
                                 <tbody>
                                     <?php //autosRentados()?>
@@ -229,10 +229,10 @@
                         </div>
                         <br>
                         <div class="p-4 mb-1 bg-light-subtle text-light-emphasis border rounded-4 border-black bordes"><br>
-                        <h4 class="text-left h4Perfil">Metodo de Pago</h4> <br>
+                        <h4 class="text-left h4Perfil"><?php echo t("p_pago"); ?></h4> <br>
                     </div>
                     <form method="post" class="text-center mt-4">
-                        <button class="btn btn-dark rounded-4" type="submit" name="cerrarSesion" value="cerrar"> Cerrar Sesión </button>
+                        <button class="btn btn-dark rounded-4" type="submit" name="cerrarSesion" value="cerrar"> <?php echo t("p_cerrar"); ?> </button>
                     </form>
                 </div>
             </div>

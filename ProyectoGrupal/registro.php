@@ -32,27 +32,27 @@
         $idCategoria = (int) ($_POST["idCategoriasClientes"] ?? 0);
         $nombreCompleto = $nombre . " " . $apellido;
         if (!filter_var($correo, FILTER_VALIDATE_EMAIL) || strlen($correo) > 100) {
-            $mensaje = "Digite un correo válido.";
+            $mensaje = t("e_correo");
         } elseif (!preg_match('/^\+?[0-9]{8,15}$/', $telefono)) {
-            $mensaje = "Digite un teléfono de 8 a 15 números, sin espacios.";
+            $mensaje = t("e_tel");
         } elseif (longitudTexto($nombre) <= 3 || $apellido == "" || longitudTexto($nombreCompleto) > 100) {
-            $mensaje = "Digite un nombre y apellido válidos.";
+            $mensaje = t("reg_e_nom");
         } elseif (longitudTexto($contrasena) < 8 || longitudTexto($contrasena) > 20 || strlen($contrasena) > 72) {
-            $mensaje = "La contraseña debe tener entre 8 y 20 caracteres.";
+            $mensaje = t("e_pass_len");
         } elseif ($contrasena !== $contrasena2) {
-            $mensaje = "Las contraseñas no coinciden.";
+            $mensaje = t("e_pass_match");
         } elseif ($identificacion == "" || strlen($identificacion) > 20) {
-            $mensaje = "Digite una identificación válida.";
+            $mensaje = t("reg_e_id");
         } elseif (!fechaValida($fechaNacimiento) ||
                 $fechaNacimiento >= date("Y-m-d")) {
-            $mensaje = "Digite una fecha de nacimiento válida.";
+            $mensaje = t("reg_e_nac");
         } elseif ($numeroLicencia == "" || strlen($numeroLicencia) > 30) {
-            $mensaje = "Digite un número de licencia válido.";
+            $mensaje = t("reg_e_lic");
         } elseif (!fechaValida($vencimientoLicencia) ||
                 $vencimientoLicencia < date("Y-m-d")) {
-            $mensaje = "La licencia debe estar vigente.";
+            $mensaje = t("reg_e_lic_v");
         } elseif ($idCategoria <= 0) {
-            $mensaje = "Seleccione una categoría de cliente."; }
+            $mensaje = t("reg_e_cat"); }
      else {
             try {
             $consulta = $conexion->prepare( "SELECT idCliente FROM Clientes WHERE correo = ? OR identificacion = ?");
@@ -60,7 +60,7 @@
             $consulta->execute();
             $resultado = $consulta->get_result();
             if ($resultado->num_rows > 0) {
-                    $mensaje = "El correo ya está registrado o la identificación.";
+                    $mensaje = t("reg_e_dup");
 
                 } else {
                     $contrasenaHash = password_hash($contrasena, PASSWORD_DEFAULT);
@@ -75,16 +75,16 @@
                     $consulta->bind_param("ssssssssi", $nombreCompleto, $identificacion, $correo, $telefono, $contrasenaHash, $fechaNacimiento, $numeroLicencia, $vencimientoLicencia, $idCategoria);
                     $consulta->execute();
 
-                    $_SESSION["mensajeRegistro"] = "Registro exitoso. Ya puede iniciar sesión.";
+                    $_SESSION["mensajeRegistro"] = t("reg_ok");
                     header("Location: inicioSesion.php");
                     exit;
                 }
 
             } catch (mysqli_sql_exception $e) {
                 if ($e->getCode() == 1062) {
-                    $mensaje = "El correo ya está registrado.";
+                    $mensaje = t("e_dup_correo");
                 } else {
-                    $mensaje = "No se pudo registrar el usuario.";
+                    $mensaje = t("reg_e_sis");
                 }
             }
         }
@@ -113,7 +113,7 @@
         <main>
             <div class="container-lg inicioSe">
                 <div class="text-bg-light p-3 border container-lg inicioSe2"> <br>
-                    <h2 class="text-center titulo">Registro Nuevo Usuario</h2> <br>
+                    <h2 class="text-center titulo"><?php echo t("reg_titulo"); ?></h2> <br>
                         <?php if ($mensaje != "") { ?>
                         <div class="alert alert-<?php echo $tipoMensaje; ?>" role="alert">
                         <?php echo htmlspecialchars($mensaje); ?>
@@ -123,21 +123,21 @@
                                 <input type="hidden" id="registro" name="registro" value="registrar">
                                 <div class="container-lg">
                                     <div class="mb-3 row">
-                                        <label for="correo" class="col-sm-3 col-form-label"> Correo Electrónico </label>
+                                        <label for="correo" class="col-sm-3 col-form-label"> <?php echo t("l_correo_elec_c"); ?> </label>
                                     <div class="col-lg-5 text-center">
-                                        <input type="email" id="correo" name="correo" class="form-control" placeholder="Digite su Correo" required>
+                                        <input type="email" id="correo" name="correo" class="form-control" placeholder="<?php echo t('ph_login_correo'); ?>" required>
                                     </div>
                                         <div class="col-3">
                                             <span id="correoAyuda" class="form-text" style="font-size: smaller;">
-                                            Debe de ser un correo valido. No previamente usado en el sitio.
+                                            <?php echo t("reg_ayuda_correo"); ?>
                                             </span>
                                         </div>
                                     </div>
 
                                     <div class="mb-3 row">
-                                        <label for="telefono" class="col-sm-3 col-form-label"> Número de Telefono </label> 
+                                        <label for="telefono" class="col-sm-3 col-form-label"> <?php echo t("l_telefono"); ?> </label> 
                                         <div class="col-lg-5 text-center">
-                                            <input type="text" id="telefono" name="telefono" class="form-control" placeholder="Digite su Numero" required>
+                                            <input type="text" id="telefono" name="telefono" class="form-control" placeholder="<?php echo t('ph_numero'); ?>" required>
                                         </div>
                                         <div class="col-3">
                                             <span id="telefonoAyuda" class="form-text" style="font-size: smaller;">
@@ -146,36 +146,36 @@
                                     </div>
 
                                     <div class="mb-3 row">
-                                        <label for="nombre" class="col-sm-3 col-form-label"> Nombre </label> 
+                                        <label for="nombre" class="col-sm-3 col-form-label"> <?php echo t("reg_nombre"); ?> </label> 
                                         <div class="col-lg-5 text-center">
-                                            <input type="text" id="nombre" name="nombre" class="form-control" placeholder="Digite su Nombre" required>
+                                            <input type="text" id="nombre" name="nombre" class="form-control" placeholder="<?php echo t('ph_nombre_r'); ?>" required>
                                         </div>
                                         <div class="col-3">
                                             <span id="nombreAyuda" class="form-text" style="font-size: smaller;">
-                                            El nombre debe tener más de 3 caracteres.
+                                            <?php echo t("reg_ayuda_nombre"); ?>
                                             </span>
                                         </div>
                                     </div>
 
                                     <div class="mb-3 row">
-                                        <label for="apellido" class="col-sm-3 col-form-label"> Apellido </label> 
+                                        <label for="apellido" class="col-sm-3 col-form-label"> <?php echo t("reg_apellido"); ?> </label> 
                                         <div class="col-lg-5 text-center">
-                                            <input type="text" id="apellido" name="apellido" class="form-control" placeholder="Digite su Apellido" required>
+                                            <input type="text" id="apellido" name="apellido" class="form-control" placeholder="<?php echo t('ph_apellido'); ?>" required>
                                         </div>
                                     </div>
                                     <div class="mb-3 row">
                                     <label for="identificacion" class="col-sm-3 col-form-label">
-                                        Identificación
+                                        <?php echo t("reg_ident"); ?>
                                     </label>
                                     <div class="col-lg-5 text-center">
                                         <input type="text" id="identificacion" name="identificacion"
                                             class="form-control" maxlength="20"
-                                            placeholder="Digite su identificación" required>
+                                            placeholder="<?php echo t('ph_ident'); ?>" required>
                                     </div>
                                 </div>
                                 <div class="mb-3 row">
                                     <label for="fechaNacimiento" class="col-sm-3 col-form-label">
-                                        Fecha de nacimiento
+                                        <?php echo t("reg_nac"); ?>
                                     </label>
                                     <div class="col-lg-5 text-center">
                                         <input type="date" id="fechaNacimiento" name="fechaNacimiento"
@@ -184,7 +184,7 @@
                                 </div>
                                 <div class="mb-3 row">
                                     <label for="numeroLicencia" class="col-sm-3 col-form-label">
-                                        Número de licencia
+                                        <?php echo t("reg_lic"); ?>
                                     </label>
                                     <div class="col-lg-5 text-center">
                                         <input type="text" id="numeroLicencia" name="numeroLicencia"
@@ -194,7 +194,7 @@
 
                                 <div class="mb-3 row">
                                     <label for="vencimientoLicencia" class="col-sm-3 col-form-label">
-                                        Vencimiento de licencia
+                                        <?php echo t("reg_lic_v"); ?>
                                     </label>
                                     <div class="col-lg-5 text-center">
                                         <input type="date" id="vencimientoLicencia"
@@ -203,41 +203,41 @@
                                 </div>
 
                                 <div class="mb-3 row">
-                                    <label for="idCategoriasClientes" class="col-sm-3 col-form-label"> Categoría del cliente </label>
+                                    <label for="idCategoriasClientes" class="col-sm-3 col-form-label"> <?php echo t("reg_cat"); ?> </label>
                                     <div class="col-lg-5 text-center">
                                         <select id="idCategoriasClientes"
                                                 name="idCategoriasClientes"
                                                 class="form-select" required>
-                                            <option value="">Escoja una categorIa</option>
+                                            <option value=""><?php echo t("reg_escoja"); ?></option>
                                             <?php while ($categoria = $categorias->fetch_assoc()) { ?>
                                                 <option value="<?php echo $categoria["idCategoriasClientes"]; ?>">
-                                                    <?php echo htmlspecialchars($categoria["descripcionCategoria"]); ?>
+                                                    <?php echo htmlspecialchars(tDato("clicat_" . $categoria["idCategoriasClientes"], $categoria["descripcionCategoria"])); ?>
                                                 </option><?php } ?>
                                         </select>
                                     </div>
                                 </div>
                                     <div class="mb-3 row">
-                                        <label for="contrasena" class="col-sm-3 col-form-label"> Contraseña </label>  
+                                        <label for="contrasena" class="col-sm-3 col-form-label"> <?php echo t("l_contrasena"); ?> </label>  
                                         <div class="col-lg-5 text-center">
-                                            <input type="password" id="contrasena" name="contrasena" minlength="8" maxlength="20" class="form-control" placeholder="Digite su Contraseña" required>
+                                            <input type="password" id="contrasena" name="contrasena" minlength="8" maxlength="20" class="form-control" placeholder="<?php echo t('ph_login_pass'); ?>" required>
                                         </div>
                                         <div class="col-3">
                                             <span id="contrasenaCantidad" class="form-text" style="font-size: smaller;">
-                                            Debe de ser 8-20 caracteres de largo.
+                                            <?php echo t("reg_ayuda_pass"); ?>
                                             </span>
                                         </div>
                                     </div>
                                     
                                     <div class="mb-3 row">
-                                        <label for="contrasena2" class="col-sm-3 col-form-label"> Confirmar Contraseña </label>  
+                                        <label for="contrasena2" class="col-sm-3 col-form-label"> <?php echo t("l_confirmar_contrasena"); ?> </label>  
                                         <div class="col-lg-5 text-center">
-                                            <input type="password" id="contrasena2" name="contrasena2" minlength="8" maxlength="20" class="form-control" placeholder="Confirmar Contraseña" required>
+                                            <input type="password" id="contrasena2" name="contrasena2" minlength="8" maxlength="20" class="form-control" placeholder="<?php echo t('l_confirmar_contrasena'); ?>" required>
                                         </div>
                                     </div>
                                 </div> <br>
 
                                 <div class="d-grid gap-2 col-2 mx-auto">
-                                    <button class="btn btn-dark rounded-4" type="submit">Registrar</button>
+                                    <button class="btn btn-dark rounded-4" type="submit"><?php echo t("btn_registrar"); ?></button>
                                 </div>
                             </form>
                         </div>

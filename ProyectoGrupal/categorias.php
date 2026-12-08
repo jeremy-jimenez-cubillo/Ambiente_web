@@ -11,7 +11,7 @@ $resultado = $conexion->query($sql);
 <html lang="es">
 <head>
     <meta charset="UTF-8">
-    <title>RentaCR - Categorías de Vehículos</title>
+    <title>RentaCR - <?php echo t("cat_titulo"); ?></title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,17 +29,15 @@ $resultado = $conexion->query($sql);
 
     <main class="container text-white mt-5">
 
-        <h1 class="titulo">Categorías de Vehículos</h1>
+        <h1 class="titulo"><?php echo t("cat_titulo"); ?></h1>
 
         <p>
-            En RentaCR contamos con diferentes categorías
-            de vehículos para adaptarnos a las necesidades
-            de nuestros clientes.
+            <?php echo t("cat_intro"); ?>
         </p>
 
         <section class="container mt-5 inicioSe2 p-4">
 
-            <h2 class="titulo">Tipos de vehículos disponibles</h2>
+            <h2 class="titulo"><?php echo t("cat_tipos"); ?></h2>
 
             <ul class="list-unstyled">
 
@@ -48,19 +46,19 @@ $resultado = $conexion->query($sql);
                     <li class="border rounded-4 p-3 mb-3">
 
                         <h3 class="titulo">
-                            <?php echo $fila['nombreCategoria']; ?>
+                            <?php echo tDato('cat_' . $fila['idCategoria'] . '_nombre', $fila['nombreCategoria']); ?>
                         </h3>
 
                         <p>
-                            <?php echo $fila['descripcion']; ?>
+                            <?php echo tDato('cat_' . $fila['idCategoria'] . '_desc', $fila['descripcion']); ?>
                         </p>
 
                         <p>
-                            Tarifa diaria: ₡<?php echo $fila['tarifaDia']; ?>
+                            <?php echo t("tarifa_diaria"); ?> ₡<?php echo $fila['tarifaDia']; ?>
                         </p>
 
                         <p>
-                            Depósito: ₡<?php echo $fila['deposito']; ?>
+                            <?php echo t("deposito"); ?> ₡<?php echo $fila['deposito']; ?>
                         </p>
 
                         <?php
@@ -76,7 +74,7 @@ $resultado = $conexion->query($sql);
                         ?>
 
                         <a href="informacionAuto.php#<?php echo $enlace; ?>" class="btn btn-dark rounded-4">
-                            Ver vehículo
+                            <?php echo t("cat_ver"); ?>
                         </a>
 
                     </li>

@@ -53,15 +53,15 @@ if (!$recogida || !$devolucion ||
     $recogida->format("Y-m-d H:i:s") != $inicio ||
     $devolucion->format("Y-m-d H:i:s") != $fin) {
 
-    $mensaje = "Las fechas y horas no son válidas.";
+    $mensaje = t("g_e_fechas");
 
 } elseif ($inicio < date("Y-m-d H:i:s")) {
 
-    $mensaje = "La fecha de recogida no puede ser anterior a la actual.";
+    $mensaje = t("g_e_pasado");
 
 } elseif ($fin <= $inicio) {
 
-    $mensaje = "La devolución debe ser posterior a la recogida.";
+    $mensaje = t("r_e_orden");
 
 } else {
 
@@ -108,23 +108,23 @@ if (!$recogida || !$devolucion ||
 
         if (!$cliente) {
 
-            $mensaje = "El cliente no existe.";
+            $mensaje = t("g_e_cli");
 
         } elseif (!$auto) {
 
-            $mensaje = "El vehículo seleccionado no existe.";
+            $mensaje = t("r_e_noexiste");
 
         } elseif (!$entrega) {
 
-            $mensaje = "La sucursal de devolución no existe.";
+            $mensaje = t("g_e_suc");
 
         } elseif ($auto["estado"] != "Disponible") {
 
-            $mensaje = "El vehículo no está disponible.";
+            $mensaje = t("r_e_nodisp");
 
         } elseif ($auto["idSucursal"] != $sucursalSalida) {
 
-            $mensaje = "El vehículo no se encuentra en la sucursal seleccionada.";
+            $mensaje = t("g_e_suc2");
 
         } else {
 
@@ -146,7 +146,7 @@ if (!$recogida || !$devolucion ||
 
             if ($resultadoReservas->num_rows > 0) {
 
-                $mensaje = "El vehículo ya tiene una reserva para las fechas seleccionadas.";
+                $mensaje = t("r_e_ocupado");
 
             } else {
 
@@ -197,7 +197,7 @@ if (!$recogida || !$devolucion ||
 
                 $conexion->commit();
 
-                $mensaje = "La reserva se registró correctamente.";
+                $mensaje = t("g_ok");
                 $tipoMensaje = "success";
                 $reservaGuardada = true;
             }
@@ -211,7 +211,7 @@ if (!$recogida || !$devolucion ||
 
         $conexion->rollback();
 
-        $mensaje = "No se pudo registrar la reserva.";
+        $mensaje = t("g_e_reg");
     }
 }
 ?>
@@ -222,7 +222,7 @@ if (!$recogida || !$devolucion ||
 <head>
     <meta charset="UTF-8">
 
-    <title>RentaCR - Confirmación de Reserva</title>
+    <title>RentaCR - <?php echo t("g_titulo"); ?></title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -244,7 +244,7 @@ if (!$recogida || !$devolucion ||
 
         <section class="container inicioSe2 p-4">
 
-            <h1 class="titulo">Confirmación de Reserva</h1>
+            <h1 class="titulo"><?php echo t("g_titulo"); ?></h1>
 
             <div class="alert alert-<?php echo $tipoMensaje; ?> mt-4">
 
@@ -254,49 +254,49 @@ if (!$recogida || !$devolucion ||
 
             <?php if ($reservaGuardada) { ?>
 
-                <h3 class="titulo">Detalles de la Reserva</h3>
+                <h3 class="titulo"><?php echo t("g_detalles"); ?></h3>
 
                 <p>
-                    Número de alquiler:
+                    <?php echo t("g_numero"); ?>
                     <?php echo $idReserva; ?>
                 </p>
 
                 <p>
-                    Vehículo:
+                    <?php echo t("g_vehiculo"); ?>
                     <?php echo htmlspecialchars($auto["marca"]); ?>
                     <?php echo htmlspecialchars($auto["modelo"]); ?>
                     <?php echo $auto["anio"]; ?>
                 </p>
 
                 <p>
-                    Fecha de recogida:
+                    <?php echo t("g_fecha_rec"); ?>
                     <?php echo htmlspecialchars($inicio); ?>
                 </p>
 
                 <p>
-                    Fecha de devolución:
+                    <?php echo t("g_fecha_dev"); ?>
                     <?php echo htmlspecialchars($fin); ?>
                 </p>
 
                 <p>
-                    Días de alquiler:
+                    <?php echo t("dias_alquiler_dp"); ?>
                     <?php echo $diasAlquiler; ?>
                 </p>
 
-                <p>Estado: Reservada</p>
+                <p><?php echo t("estado_dp"); ?> <?php echo t("g_reservada"); ?></p>
 
                 <hr>
 
                 <a href="perfil.php"
                    class="btn btn-dark rounded-4">
-                    Ir a mi perfil
+                    <?php echo t("g_perfil"); ?>
                 </a>
 
             <?php } ?>
 
             <a href="categorias.php"
                class="btn btn-dark rounded-4">
-                Volver a Categorías
+                <?php echo t("volver_categorias"); ?>
             </a>
 
         </section>

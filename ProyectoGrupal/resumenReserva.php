@@ -72,7 +72,7 @@ $resultado = $stmt->get_result();
 $auto = $resultado->fetch_assoc();
 
 if (!$auto) {
-    exit("El vehículo seleccionado no existe.");
+    exit(t("r_e_noexiste"));
 }
 
 // Consultar categoría
@@ -111,7 +111,7 @@ $resultado = $stmt->get_result();
 $entrega = $resultado->fetch_assoc();
 
 if (!$salida || !$entrega || !$categoria) {
-    exit("Los datos seleccionados no son válidos.");
+    exit(t("r_e_inv"));
 }
 
 // Variables para las validaciones y cálculos
@@ -129,23 +129,23 @@ if (!$recogida || !$devolucion ||
     $recogida->format("Y-m-d H:i:s") != $inicio ||
     $devolucion->format("Y-m-d H:i:s") != $fin) {
 
-    $mensaje = "Debe ingresar fechas y horas válidas.";
+    $mensaje = t("r_e_fechas");
 
 } elseif ($inicio < date("Y-m-d H:i:s")) {
 
-    $mensaje = "La fecha y hora de recogida no pueden ser anteriores a las actuales.";
+    $mensaje = t("js_pasado");
 
 } elseif ($fin <= $inicio) {
 
-    $mensaje = "La devolución debe ser posterior a la recogida.";
+    $mensaje = t("r_e_orden");
 
 } elseif ($auto["estado"] != "Disponible") {
 
-    $mensaje = "El vehículo no está disponible.";
+    $mensaje = t("r_e_nodisp");
 
 } elseif ($auto["idSucursal"] != $sucursalSalida) {
 
-    $mensaje = "El vehículo no se encuentra en la sucursal de recogida seleccionada.";
+    $mensaje = t("r_e_suc");
 
 } else {
 
@@ -166,7 +166,7 @@ if (!$recogida || !$devolucion ||
 
     if ($resultadoReservas->num_rows > 0) {
 
-        $mensaje = "El vehículo ya tiene una reserva para las fechas seleccionadas.";
+        $mensaje = t("r_e_ocupado");
 
     } else {
 
@@ -197,7 +197,7 @@ if (!$recogida || !$devolucion ||
         $subtotal = $diasAlquiler * $categoria["tarifaDia"];
         $total = $subtotal + $deposito;
 
-        $mensaje = "No existen reservas superpuestas para el período seleccionado.";
+        $mensaje = t("r_ok_libre");
         $tipoMensaje = "success";
         $reservaValida = true;
     }
@@ -209,7 +209,7 @@ if (!$recogida || !$devolucion ||
 
 <head>
     <meta charset="UTF-8">
-    <title>RentaCR - Resumen de Reserva</title>
+    <title>RentaCR - <?php echo t("r_titulo"); ?></title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -231,7 +231,7 @@ if (!$recogida || !$devolucion ||
 
         <section class="container inicioSe2 p-4">
 
-            <h1 class="titulo">Resumen de Reserva</h1>
+            <h1 class="titulo"><?php echo t("r_titulo"); ?></h1>
 
             <div class="row mt-4">
 
@@ -239,7 +239,7 @@ if (!$recogida || !$devolucion ||
 
                     <img src="<?php echo htmlspecialchars($auto['imagen']); ?>"
                          class="img-fluid rounded-4"
-                         alt="Vehículo seleccionado">
+                         alt="<?php echo t('r_alt'); ?>">
 
                 </div>
 
@@ -252,23 +252,23 @@ if (!$recogida || !$devolucion ||
                     </h2>
 
                     <p>
-                        Categoría:
+                        <?php echo t("categoria_dp"); ?>
                         <?php echo htmlspecialchars($categoria['nombreCategoria']); ?>
                     </p>
 
                     <p>
-                        Tarifa diaria:
+                        <?php echo t("tarifa_diaria"); ?>
                         ₡<?php echo $categoria['tarifaDia']; ?>
                     </p>
 
                     <p>
-                        Depósito:
+                        <?php echo t("deposito"); ?>
                         ₡<?php echo $deposito; ?>
                     </p>
 
                     <p>
-                        Estado:
-                        <?php echo htmlspecialchars($auto['estado']); ?>
+                        <?php echo t("estado_dp"); ?>
+                        <?php echo htmlspecialchars(tDato('est_' . $auto['estado'], $auto['estado'])); ?>
                     </p>
 
                 </div>
@@ -279,15 +279,15 @@ if (!$recogida || !$devolucion ||
 
             <!-- Datos del cliente -->
 
-            <h3 class="titulo">Datos del Cliente</h3>
+            <h3 class="titulo"><?php echo t("r_cliente"); ?></h3>
 
             <p>
-                Nombre:
+                <?php echo t("r_nombre"); ?>
                 <?php echo htmlspecialchars($cliente['nombreCliente']); ?>
             </p>
 
             <p>
-                Correo electrónico:
+                <?php echo t("r_correo"); ?>
                 <?php echo htmlspecialchars($cliente['correo']); ?>
             </p>
 
@@ -295,20 +295,20 @@ if (!$recogida || !$devolucion ||
 
             <!-- Datos de recogida -->
 
-            <h3 class="titulo">Datos de Recogida</h3>
+            <h3 class="titulo"><?php echo t("r_recogida"); ?></h3>
 
             <p>
-                Sucursal:
+                <?php echo t("sucursal_dp"); ?>
                 <?php echo htmlspecialchars($salida['nombreSucursal']); ?>
             </p>
 
             <p>
-                Fecha:
+                <?php echo t("fecha_dp"); ?>
                 <?php echo htmlspecialchars($fechaInicio); ?>
             </p>
 
             <p>
-                Hora:
+                <?php echo t("hora_dp"); ?>
                 <?php echo htmlspecialchars($horaInicio); ?>
             </p>
 
@@ -316,20 +316,20 @@ if (!$recogida || !$devolucion ||
 
             <!-- Datos de devolución -->
 
-            <h3 class="titulo">Datos de Devolución</h3>
+            <h3 class="titulo"><?php echo t("r_devolucion"); ?></h3>
 
             <p>
-                Sucursal:
+                <?php echo t("sucursal_dp"); ?>
                 <?php echo htmlspecialchars($entrega['nombreSucursal']); ?>
             </p>
 
             <p>
-                Fecha:
+                <?php echo t("fecha_dp"); ?>
                 <?php echo htmlspecialchars($fechaFin); ?>
             </p>
 
             <p>
-                Hora:
+                <?php echo t("hora_dp"); ?>
                 <?php echo htmlspecialchars($horaFin); ?>
             </p>
 
@@ -345,41 +345,41 @@ if (!$recogida || !$devolucion ||
 
             <?php if ($reservaValida) { ?>
 
-                <h3 class="titulo">Costo del Alquiler</h3>
+                <h3 class="titulo"><?php echo t("r_costo"); ?></h3>
 
                 <table class="table">
 
                     <thead>
                         <tr>
-                            <th>Concepto</th>
-                            <th>Monto</th>
+                            <th><?php echo t("r_concepto"); ?></th>
+                            <th><?php echo t("r_monto"); ?></th>
                         </tr>
                     </thead>
 
                     <tbody>
 
                         <tr>
-                            <td>Días de alquiler</td>
+                            <td><?php echo t("dias_alquiler"); ?></td>
                             <td><?php echo $diasAlquiler; ?></td>
                         </tr>
 
                         <tr>
-                            <td>Tarifa diaria</td>
+                            <td><?php echo t("r_td"); ?></td>
                             <td>₡<?php echo $categoria["tarifaDia"]; ?></td>
                         </tr>
 
                         <tr>
-                            <td>Subtotal del alquiler</td>
+                            <td><?php echo t("r_subtotal"); ?></td>
                             <td>₡<?php echo $subtotal; ?></td>
                         </tr>
 
                         <tr>
-                            <td>Depósito</td>
+                            <td><?php echo t("r_dep"); ?></td>
                             <td>₡<?php echo $deposito; ?></td>
                         </tr>
 
                         <tr>
-                            <th>Total estimado con depósito</th>
+                            <th><?php echo t("r_total"); ?></th>
                             <th>₡<?php echo $total; ?></th>
                         </tr>
 
@@ -421,12 +421,12 @@ if (!$recogida || !$devolucion ||
 
                     <button type="submit"
                             class="btn btn-dark rounded-4">
-                        Confirmar reserva
+                        <?php echo t("r_confirmar"); ?>
                     </button>
 
                     <a href="informacionAuto.php#formulario"
                        class="btn btn-dark rounded-4">
-                        Volver al formulario
+                        <?php echo t("r_volver"); ?>
                     </a>
 
                 </form>
@@ -435,7 +435,7 @@ if (!$recogida || !$devolucion ||
 
                 <a href="informacionAuto.php#formulario"
                    class="btn btn-dark rounded-4">
-                    Volver al formulario
+                    <?php echo t("r_volver"); ?>
                 </a>
 
             <?php } ?>
