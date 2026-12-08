@@ -48,7 +48,7 @@ $resultadoEntrega = $conexion->query($sqlSucursales);
 
 <head>
     <meta charset="UTF-8">
-    <title>RentaCR - Información del Auto</title>
+    <title>RentaCR - <?php echo t("ia_h1"); ?></title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -66,17 +66,16 @@ $resultadoEntrega = $conexion->query($sqlSucursales);
 
     <main class="container text-white mt-5">
 
-        <h1 class="titulo">Información del Vehículo</h1>
+        <h1 class="titulo"><?php echo t("ia_h1"); ?></h1>
 
         <p>
-            Consulte las características de nuestros vehículos
-            y seleccione el que mejor se adapte a sus necesidades.
+            <?php echo t("ia_intro"); ?>
         </p>
 
         <!-- Catálogo de vehículos -->
         <section class="container mt-5 inicioSe2 p-4">
 
-            <h2 class="titulo">Nuestro Catálogo de Vehículos</h2>
+            <h2 class="titulo"><?php echo t("ia_catalogo"); ?></h2>
 
             <?php
             $categoriaAnterior = 0;
@@ -84,16 +83,16 @@ $resultadoEntrega = $conexion->query($sqlSucursales);
             while ($fila = $resultado->fetch_assoc()) {
 
                 if ($fila['idCategoria'] == 1) {
-                    $categoria = "Autos económicos";
+                    $categoria = tDato("cat_1_nombre", "Autos económicos");
                     $enlace = "economico";
                 } elseif ($fila['idCategoria'] == 2) {
-                    $categoria = "Camionetas";
+                    $categoria = tDato("cat_2_nombre", "Camionetas");
                     $enlace = "camioneta";
                 } elseif ($fila['idCategoria'] == 3) {
-                    $categoria = "Autos de lujo/Deportivos";
+                    $categoria = tDato("cat_3_nombre", "Autos de lujo/Deportivos");
                     $enlace = "lujo";
                 } else {
-                    $categoria = "Transporte de carga pesada";
+                    $categoria = tDato("cat_4_nombre", "Transporte de carga pesada");
                     $enlace = "carga";
                 }
 
@@ -135,40 +134,40 @@ $resultadoEntrega = $conexion->query($sqlSucursales);
                                 <?php echo $fila['anio']; ?>
                             </h3>
 
-                            <p>Categoría: <?php echo $categoria; ?></p>
+                            <p><?php echo t("categoria_dp"); ?> <?php echo $categoria; ?></p>
 
-                            <p>Marca: <?php echo $fila['marca']; ?></p>
+                            <p><?php echo t("ia_marca"); ?> <?php echo $fila['marca']; ?></p>
 
-                            <p>Modelo: <?php echo $fila['modelo']; ?></p>
+                            <p><?php echo t("ia_modelo"); ?> <?php echo $fila['modelo']; ?></p>
 
-                            <p>Año: <?php echo $fila['anio']; ?></p>
+                            <p><?php echo t("ia_anio"); ?> <?php echo $fila['anio']; ?></p>
 
-                            <p>Color: <?php echo $fila['color']; ?></p>
+                            <p><?php echo t("ia_color"); ?> <?php echo $fila['color']; ?></p>
 
                             <p>
-                                Capacidad:
+                                <?php echo t("ia_capacidad"); ?>
                                 <?php
                                 if ($fila['capacidadPasajeros'] == NULL) {
-                                    echo "Pendiente de registrar";
+                                    echo t("ia_pendiente");
                                 } else {
-                                    echo $fila['capacidadPasajeros'] . " pasajeros";
+                                    echo $fila['capacidadPasajeros'] . " " . t("ia_pasajeros");
                                 }
                                 ?>
                             </p>
 
                             <p>
-                                Transmisión:
-                                <?php echo $fila['transmision']; ?>
+                                <?php echo t("ia_transmision"); ?>
+                                <?php echo tDato('trans_' . $fila['transmision'], $fila['transmision']); ?>
                             </p>
 
                             <p>
-                                Kilometraje:
+                                <?php echo t("ia_km"); ?>
                                 <?php echo $fila['kilometraje']; ?> km
                             </p>
 
                             <p>
-                                Estado:
-                                <?php echo $fila['estado']; ?>
+                                <?php echo t("estado_dp"); ?>
+                                <?php echo tDato('est_' . $fila['estado'], $fila['estado']); ?>
                             </p>
 
                             <?php if ($fila['estado'] == "Disponible") { ?>
@@ -178,21 +177,21 @@ $resultadoEntrega = $conexion->query($sqlSucursales);
                                     <a href="#formulario"
                                        class="btn btn-dark rounded-4"
                                        onclick="seleccionarVehiculo(<?php echo $fila['idVehiculo']; ?>)">
-                                        Solicitar este vehículo
+                                        <?php echo t("ia_solicitar"); ?>
                                     </a>
 
                                 <?php } else { ?>
 
                                     <a href="inicioSesion.php"
                                        class="btn btn-dark rounded-4">
-                                        Iniciar sesión para alquilar
+                                        <?php echo t("ia_login_alquilar"); ?>
                                     </a>
 
                                 <?php } ?>
 
                             <?php } else { ?>
 
-                                <p>Vehículo no disponible para alquiler.</p>
+                                <p><?php echo t("ia_nodisp"); ?></p>
 
                             <?php } ?>
 
@@ -209,13 +208,12 @@ $resultadoEntrega = $conexion->query($sqlSucursales);
         <!-- Formulario de renta -->
         <section id="formulario" class="container mt-5 inicioSe2 p-4">
 
-            <h2 class="titulo">Formulario de Renta</h2>
+            <h2 class="titulo"><?php echo t("ia_form"); ?></h2>
 
             <?php if ($nombreCliente != "") { ?>
 
                 <p>
-                    Complete los siguientes datos para preparar
-                    su solicitud de alquiler.
+                    <?php echo t("ia_form_intro"); ?>
                 </p>
 
                 <form action="resumenReserva.php"
@@ -225,7 +223,7 @@ $resultadoEntrega = $conexion->query($sqlSucursales);
                     <div class="mb-3">
 
                         <label for="nombre" class="form-label">
-                            Nombre completo
+                            <?php echo t("l_nombre_completo"); ?>
                         </label>
 
                         <input type="text"
@@ -240,7 +238,7 @@ $resultadoEntrega = $conexion->query($sqlSucursales);
                     <div class="mb-3">
 
                         <label for="correo" class="form-label">
-                            Correo electrónico
+                            <?php echo t("l_correo_elec"); ?>
                         </label>
 
                         <input type="email"
@@ -255,7 +253,7 @@ $resultadoEntrega = $conexion->query($sqlSucursales);
                     <div class="mb-3">
 
                         <label for="vehiculo" class="form-label">
-                            Seleccione el vehículo
+                            <?php echo t("ia_sel_veh_l"); ?>
                         </label>
 
                         <select class="form-select"
@@ -264,7 +262,7 @@ $resultadoEntrega = $conexion->query($sqlSucursales);
                                 required>
 
                             <option value="">
-                                Seleccione un vehículo
+                                <?php echo t("ia_sel_veh"); ?>
                             </option>
 
                             <?php while ($fila = $resultadoDisponibles->fetch_assoc()) { ?>
@@ -287,7 +285,7 @@ $resultadoEntrega = $conexion->query($sqlSucursales);
                     <div class="mb-3">
 
                         <label for="sucursalSalida" class="form-label">
-                            Sucursal de recogida
+                            <?php echo t("ia_suc_rec"); ?>
                         </label>
 
                         <select class="form-select"
@@ -296,7 +294,7 @@ $resultadoEntrega = $conexion->query($sqlSucursales);
                                 required>
 
                             <option value="">
-                                Seleccione una sucursal
+                                <?php echo t("sel_sucursal"); ?>
                             </option>
 
                             <?php while ($fila = $resultadoSalida->fetch_assoc()) { ?>
@@ -316,7 +314,7 @@ $resultadoEntrega = $conexion->query($sqlSucursales);
                     <div class="mb-3">
 
                         <label for="fechaInicio" class="form-label">
-                            Fecha de recogida
+                            <?php echo t("ia_fecha_rec"); ?>
                         </label>
 
                         <input type="date"
@@ -330,7 +328,7 @@ $resultadoEntrega = $conexion->query($sqlSucursales);
                     <div class="mb-3">
 
                         <label for="horaInicio" class="form-label">
-                            Hora de recogida
+                            <?php echo t("ia_hora_rec"); ?>
                         </label>
 
                         <input type="time"
@@ -345,7 +343,7 @@ $resultadoEntrega = $conexion->query($sqlSucursales);
                     <div class="mb-3">
 
                         <label for="sucursalEntrega" class="form-label">
-                            Sucursal de devolución
+                            <?php echo t("ia_suc_dev"); ?>
                         </label>
 
                         <select class="form-select"
@@ -354,7 +352,7 @@ $resultadoEntrega = $conexion->query($sqlSucursales);
                                 required>
 
                             <option value="">
-                                Seleccione una sucursal
+                                <?php echo t("sel_sucursal"); ?>
                             </option>
 
                             <?php while ($fila = $resultadoEntrega->fetch_assoc()) { ?>
@@ -374,7 +372,7 @@ $resultadoEntrega = $conexion->query($sqlSucursales);
                     <div class="mb-3">
 
                         <label for="fechaFin" class="form-label">
-                            Fecha de devolución
+                            <?php echo t("ia_fecha_dev"); ?>
                         </label>
 
                         <input type="date"
@@ -388,7 +386,7 @@ $resultadoEntrega = $conexion->query($sqlSucursales);
                     <div class="mb-3">
 
                         <label for="horaFin" class="form-label">
-                            Hora de devolución
+                            <?php echo t("ia_hora_dev"); ?>
                         </label>
 
                         <input type="time"
@@ -401,18 +399,18 @@ $resultadoEntrega = $conexion->query($sqlSucursales);
 
                     <button type="submit"
                             class="btn btn-dark rounded-4">
-                        Revisar reserva
+                        <?php echo t("ia_revisar"); ?>
                     </button>
 
                 </form>
 
             <?php } else { ?>
 
-                <p>Debe iniciar sesión para realizar una reserva.</p>
+                <p><?php echo t("ia_debe_login"); ?></p>
 
                 <a href="inicioSesion.php"
                    class="btn btn-dark rounded-4">
-                    Iniciar sesión
+                    <?php echo t("btn_login_min"); ?>
                 </a>
 
             <?php } ?>
@@ -421,7 +419,7 @@ $resultadoEntrega = $conexion->query($sqlSucursales);
 
         <div class="mt-4">
             <a href="categorias.php" class="btn btn-dark rounded-4">
-                Volver a Categorías
+                <?php echo t("volver_categorias"); ?>
             </a>
         </div>
 
@@ -431,6 +429,13 @@ $resultadoEntrega = $conexion->query($sqlSucursales);
         <?php echo footerPag(); ?>
     </footer>
 
+    <script>
+        var MENSAJES_RESERVA = <?php echo json_encode(array(
+            "campos" => t("js_campos"),
+            "pasado" => t("js_pasado"),
+            "orden"  => t("js_orden")
+        ), JSON_UNESCAPED_UNICODE); ?>;
+    </script>
     <script src="js/alquiler.js"></script>
 
 </body>

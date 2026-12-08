@@ -21,7 +21,7 @@
         $contrasena = $_POST["contrasena"] ?? "";
         $tipoMensaje = "danger";
         if (!filter_var($correo, FILTER_VALIDATE_EMAIL) || $contrasena == "") {
-            $mensaje = "Digite un correo y una contraseña válidos.";
+            $mensaje = t("login_e_datos");
         } else {
 
             try {
@@ -43,11 +43,11 @@
 
                 } else {
 
-                    $mensaje = "Correo o contraseña son incorrectos.";
+                    $mensaje = t("login_e_cred");
                 }
 
             } catch (mysqli_sql_exception $e) {
-                $mensaje = "No se pudo iniciar sesión.";
+                $mensaje = t("login_e_sis");
             }
         }
     }
@@ -74,7 +74,7 @@
         <main>
             <div class="container-lg inicioSe">
                 <div class="text-bg-light p-3 border container-lg inicioSe2"> <br>
-                    <h2 class="text-center titulo">Inicio de Sesión</h2> <br>
+                    <h2 class="text-center titulo"><?php echo t("login_titulo"); ?></h2> <br>
                         <?php if ($mensaje != "") { ?>
                             <div class="alert alert-<?php echo $tipoMensaje; ?>" role="alert">
                                 <?php echo htmlspecialchars($mensaje); ?> </div> <?php } ?>
@@ -83,17 +83,17 @@
                                 <div class="mb-3 text-center">
                                     <label for="correo" class="form-label">
                                         <div class="col-lg-30 text-center">
-                                            <input type="email" id="correo" name="correo" class="form-control" placeholder="Digite su Correo" required>
+                                            <input type="email" id="correo" name="correo" class="form-control" placeholder="<?php echo t('ph_login_correo'); ?>" required>
                                         </div>
                                     </label> 
                                 </div>
                                 <div class="col-auto text-center mx-auto">
                                 <label for="contrasena" class="form-label">
-                                        <input type="password" id="contrasena" name="contrasena" class="form-control" placeholder="Digite su Contraseña" required>
+                                        <input type="password" id="contrasena" name="contrasena" class="form-control" placeholder="<?php echo t('ph_login_pass'); ?>" required>
                                 </label> 
                                 </div> <br>
                                 <div class="d-grid gap-2 col-2 mx-auto">
-                                    <button class="btn btn-dark rounded-4" type="submit">Iniciar Sesión</button>
+                                    <button class="btn btn-dark rounded-4" type="submit"><?php echo t("btn_login"); ?></button>
                                 </div> 
                             </form>
                         </div>
@@ -101,7 +101,7 @@
                     <div class="container-sm text-center">
                         <div class="row">
                             <div class="col">
-                                <p>¿Nuevo usuario? <a href="registro.php"> Registrar</a></p>
+                                <p><?php echo t("login_nuevo"); ?> <a href="registro.php"> <?php echo t("login_registrar"); ?></a></p>
                             </div>
                         </div>
                     </div>
