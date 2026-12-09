@@ -100,6 +100,22 @@
                     $tipoMensaje = "success";
                 }
             }
+            elseif (isset($_POST["anadirTarjeta"])) {
+                $error = anadirTarjeta(
+                    $conexion,
+                    $idCliente,
+                    trim($_POST["titular"] ?? ""),
+                    trim($_POST["numero"] ?? ""),
+                    $_POST["vencimiento"] ?? ""
+                );
+
+                if ($error == "") {
+                    $mensaje = "Tarjeta guardada correctamente";
+                    $tipoMensaje = "success";
+                } else {
+                    $mensaje = $error;
+                }
+            }
 
         } catch (mysqli_sql_exception $e) {
             if ($e->getCode() == 1062) {
@@ -217,19 +233,55 @@
                     </div>
                     <br>
                     <div class="p-4 mb-1 bg-light-subtle text-light-emphasis border rounded-4 border-black bordes"><br>
-                        <h4 class="text-left h4Perfil"><?php echo t("p_rentas"); ?></h4> <br>
-                            <table class="table">
-                                <thead>
-                                    <tr><th scope="col" ><?php echo t("p_reciente"); ?></th><th scope="col"><?php echo t("p_cat"); ?></th><th scope="col"><?php echo t("p_retiro"); ?></th><th scope="col"><?php echo t("p_estado"); ?></th></tr>
-                                </thead>
-                                <tbody>
-                                    <?php //autosRentados()?>
-                                </tbody>
-                            </table>
+                                        <h4 class="text-left h4Perfil"><?php echo t("p_rentas"); ?></h4> <br>
+                                        <table class="table">
+                                            <thead>
+                                                <tr><th scope="col" ><?php echo t("p_reciente"); ?></th><th scope="col"><?php echo t("p_cat"); ?></th><th scope="col"><?php echo t("p_retiro"); ?></th><th scope="col"><?php echo t("p_estado"); ?></th></tr>
+                                            </thead>
+                                            <tbody>
+                                                <?php autosRentados($conexion, $_SESSION["idCliente"])?>
+                                            </tbody>
+                                        </table>
+                                </div>
+                            <br>
+                     <div class="p-4 mb-1 bg-light-subtle text-light-emphasis border rounded-4 border-black bordes"><br>
+                    <h4 class="text-left h4Perfil"><?php echo t("p_pago"); ?></h4> <br>
+
+                    <table class="table">
+                        <tbody>
+                            <?php tarjetasGuardadas($conexion, $idCliente); ?>
+                        </tbody>
+                    </table>
+
+                    <form method="post">
+                        <input type="hidden" name="anadirTarjeta" value="tarjeta">
+
+                        <div class="mb-3 row">
+                            <label for="titular" class="col-sm-3 col-form-label">Nombre del titular</label>
+                            <div class="col-lg-5">
+                                <input type="text" id="titular" name="titular" class="form-control" maxlength="100" required>
+                            </div>
                         </div>
-                        <br>
-                        <div class="p-4 mb-1 bg-light-subtle text-light-emphasis border rounded-4 border-black bordes"><br>
-                        <h4 class="text-left h4Perfil"><?php echo t("p_pago"); ?></h4> <br>
+
+                        <div class="mb-3 row">
+                            <label for="numero" class="col-sm-3 col-form-label">Número de tarjeta</label>
+                            <div class="col-lg-5">
+                                <input type="text" id="numero" name="numero" class="form-control" maxlength="19" required>
+                            </div>
+                        </div>
+
+                        <div class="mb-3 row">
+                            <label for="vencimiento" class="col-sm-3 col-form-label">Vencimiento</label>
+                            <div class="col-lg-5">
+                                <input type="month" id="vencimiento" name="vencimiento" class="form-control" required>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <button class="btn btn-dark rounded-4 mb-3" type="submit">Añadir tarjeta</button>
+                        </div>
+                    </form>
+                </div>
                     </div>
                     <form method="post" class="text-center mt-4">
                         <button class="btn btn-dark rounded-4" type="submit" name="cerrarSesion" value="cerrar"> <?php echo t("p_cerrar"); ?> </button>

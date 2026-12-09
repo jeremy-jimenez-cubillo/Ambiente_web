@@ -38,7 +38,7 @@
                     password_verify($contrasena, $cliente["contrasena"])) {
                     session_regenerate_id(true); //////////////////////////////////////
                     $_SESSION["idCliente"] = $cliente["idCliente"];
-                    header("Location: perfil.php");
+                    header("Location: categorias.php");
                     exit;
 
                 } else {
