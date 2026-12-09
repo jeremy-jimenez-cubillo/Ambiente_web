@@ -5,6 +5,15 @@ CREATE DATABASE IF NOT EXISTS rentacr CHARACTER SET utf8mb4 COLLATE utf8mb4_gene
 USE rentacr;
 SET NAMES utf8mb4;
 
+CREATE TABLE TarjetasClientes (
+    idTarjeta INT AUTO_INCREMENT PRIMARY KEY,
+    titular VARCHAR(100) NOT NULL,
+    ultimos4 CHAR(4) NOT NULL,
+    vencimiento CHAR(7) NOT NULL,
+    idCliente INT NOT NULL,
+    FOREIGN KEY (idCliente) REFERENCES Clientes(idCliente)
+);
+
 CREATE TABLE CategoriasClientes (
   idCategoriasClientes INT AUTO_INCREMENT PRIMARY KEY,
   descripcionCategoria VARCHAR(100) NOT NULL UNIQUE
