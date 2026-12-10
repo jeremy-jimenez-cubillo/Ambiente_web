@@ -37,10 +37,23 @@ $resultado = $conexion->query($sql);
 $sqlDisponibles = "SELECT * FROM Vehiculos WHERE estado = 'Disponible'";
 $resultadoDisponibles = $conexion->query($sqlDisponibles);
 
-// Consultar las sucursales
-$sqlSucursales = "SELECT * FROM Sucursales";
+// Consultar las sucursales (una sola por nombre, aunque la tabla tenga filas repetidas)
+$sqlSucursales = "SELECT MIN(idSucursal) AS idSucursal, nombreSucursal"
+               . " FROM Sucursales GROUP BY nombreSucursal ORDER BY MIN(idSucursal)";
 $resultadoSalida = $conexion->query($sqlSucursales);
 $resultadoEntrega = $conexion->query($sqlSucursales);
+
+// Sucursal principal de cada fila (para saber en qué sucursal está cada vehículo)
+$sucursalPrincipal = array();
+$resultadoTodas = $conexion->query(
+    "SELECT s.idSucursal, m.principal FROM Sucursales s"
+    . " INNER JOIN (SELECT nombreSucursal, MIN(idSucursal) AS principal"
+    . " FROM Sucursales GROUP BY nombreSucursal) m"
+    . " ON m.nombreSucursal = s.nombreSucursal"
+);
+while ($filaSucursal = $resultadoTodas->fetch_assoc()) {
+    $sucursalPrincipal[$filaSucursal["idSucursal"]] = $filaSucursal["principal"];
+}
 ?>
 
 <!DOCTYPE html>
@@ -267,7 +280,8 @@ $resultadoEntrega = $conexion->query($sqlSucursales);
 
                             <?php while ($fila = $resultadoDisponibles->fetch_assoc()) { ?>
 
-                                <option value="<?php echo $fila['idVehiculo']; ?>">
+                                <option value="<?php echo $fila['idVehiculo']; ?>"
+                                        data-sucursal="<?php echo $sucursalPrincipal[$fila['idSucursal']] ?? $fila['idSucursal']; ?>">
 
                                     <?php echo $fila['marca']; ?>
                                     <?php echo $fila['modelo']; ?>

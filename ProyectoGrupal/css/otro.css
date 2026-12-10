@@ -69,3 +69,19 @@
 [data-bs-theme="light"] p a {
     color: #495057;
 }
+
+
+/* ---------- Acerca de e Inicio ---------- */
+.listaSucursales {
+    columns: 2;
+}
+
+.listaSucursales li {
+    margin-bottom: 0.4rem;
+    break-inside: avoid;
+}
+
+.contador {
+    font-size: 0.85rem;
+    opacity: 0.7;
+}

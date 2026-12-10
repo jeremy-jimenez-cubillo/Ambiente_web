@@ -1,7 +1,28 @@
 
+function seleccionarSucursalDelVehiculo() {
+    let vehiculo = document.getElementById("vehiculo");
+    let sucursal = document.getElementById("sucursalSalida");
+    if (!vehiculo || !sucursal) {
+        return;
+    }
+    let opcion = vehiculo.options[vehiculo.selectedIndex];
+    let idSucursal = opcion ? opcion.getAttribute("data-sucursal") : "";
+    if (idSucursal) {
+        sucursal.value = idSucursal;
+    }
+}
+
 function seleccionarVehiculo(idVehiculo) {
     document.getElementById("vehiculo").value = idVehiculo;
+    seleccionarSucursalDelVehiculo();
 }
+
+document.addEventListener("DOMContentLoaded", function () {
+    let vehiculo = document.getElementById("vehiculo");
+    if (vehiculo) {
+        vehiculo.addEventListener("change", seleccionarSucursalDelVehiculo);
+    }
+});
 
 function validarReserva() {
 

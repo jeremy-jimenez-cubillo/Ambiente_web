@@ -122,7 +122,7 @@ if (!$recogida || !$devolucion ||
 
             $mensaje = t("r_e_nodisp");
 
-        } elseif ($auto["idSucursal"] != $sucursalSalida) {
+        } elseif (!mismaSucursal($conexion, $auto["idSucursal"], $sucursalSalida)) {
 
             $mensaje = t("g_e_suc2");
 
