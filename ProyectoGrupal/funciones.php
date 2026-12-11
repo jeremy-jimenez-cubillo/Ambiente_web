@@ -4,19 +4,52 @@ require_once "otro.php";
 
 function headerNav() {
 
-    $perfil = "";
+    $pagina = basename($_SERVER["SCRIPT_NAME"]);
+
+    $enlaces = array(
+        "index.php"      => t("nav_inicio"),
+        "categorias.php" => t("nav_alquiler"),
+        "acerca.php"     => t("nav_acerca")
+    );
+
+    $menu = "";
+    foreach ($enlaces as $archivo => $texto) {
+        $clase = ($pagina === $archivo) ? "btn-secondary" : "btn-outline-secondary";
+        $menu .= "<a href='" . $archivo . "' class='btn btn-sm " . $clase . "'>"
+               . htmlspecialchars($texto, ENT_QUOTES, "UTF-8") . "</a>";
+    }
 
     if (isset($_SESSION["idCliente"])) {
-        $perfil = "<a href='/ProyectoGrupal/Ambiente_web/ProyectoGrupal/perfil.php' class='btn btn-sm btn-outline-secondary'>Perfil</a>";
+        $cuenta = "<a href='perfil.php' class='btn btn-sm btn-outline-secondary'>"
+                . htmlspecialchars(t("nav_perfil"), ENT_QUOTES, "UTF-8") . "</a>";
+    } else {
+        $cuenta = "<a href='inicioSesion.php' class='btn btn-sm btn-outline-secondary'>"
+                . htmlspecialchars(t("btn_login_min"), ENT_QUOTES, "UTF-8") . "</a>";
     }
 
     return '<link rel="stylesheet" href="css/otro.css">
             <nav class="navbar bg-body-tertiary">
-                <div class="container-fluid">
-                    <a href="/ProyectoGrupal/Ambiente_web/ProyectoGrupal/inicioSesion.php" class="navbar-brand mb-0 h1 ">RentaCar</a>'
-                    . $perfil . menuOtro() . '
+                <div class="container-fluid gap-2">
+                    <a href="index.php" class="navbar-brand mb-0 h1">RentaCar</a>
+                    <div class="d-flex flex-wrap gap-2 me-auto">' . $menu . '</div>
+                    <div class="d-flex flex-wrap align-items-center gap-2">' . $cuenta . menuOtro() . '</div>
                 </div>
             </nav> <br>';
+}
+
+// Dos filas de Sucursales cuentan como la misma sucursal si tienen el mismo nombre.
+function mismaSucursal($conexion, $idA, $idB) {
+
+    $statment = $conexion->prepare(
+        "SELECT COUNT(*) AS total
+         FROM Sucursales a
+         INNER JOIN Sucursales b ON a.nombreSucursal = b.nombreSucursal
+         WHERE a.idSucursal = ? AND b.idSucursal = ?"
+    );
+    $statment->bind_param("ii", $idA, $idB);
+    $statment->execute();
+
+    return $statment->get_result()->fetch_assoc()["total"] > 0;
 }
 
 function footerPag(){

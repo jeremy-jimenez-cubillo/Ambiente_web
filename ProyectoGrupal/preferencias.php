@@ -17,6 +17,11 @@ if (in_array($tema, TEMAS_VALIDOS)) {
     $_SESSION["tema"] = $tema;
 }
 
+if (isset($_POST["ajax"])) {
+    http_response_code(204);
+    exit;
+}
+
 $volver = $_POST["volver"] ?? "";
 if (!preg_match('/^[A-Za-z0-9_]+\.php$/', $volver) || !file_exists(__DIR__ . "/" . $volver)) {
     $volver = "inicioSesion.php";
